@@ -8,13 +8,14 @@ os.environ['PADDLE_DISABLE_FAST_OPS'] = '1'
 os.environ['FLAGS_new_executor_use_inplace'] = '0'
 
 from paddleocr import PaddleOCR
-from vendor_detector import detect_vendor
-from label_normalizer import normalize_labels
+from .vendor_detector import detect_vendor
+from .label_normalizer import normalize_labels
 
 try:
-    ocr = PaddleOCR(use_angle_cls=True, lang="en", use_gpu=False)
-except:
-    # Fallback if GPU initialization fails
+    ocr = PaddleOCR(use_angle_cls=True, lang="en")
+except Exception as e:
+    # Fallback if initialization fails
+    print(f"OCR initialization failed: {e}")
     ocr = PaddleOCR(use_angle_cls=True, lang="en")
 
 

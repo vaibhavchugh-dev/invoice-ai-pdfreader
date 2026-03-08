@@ -1,0 +1,11 @@
+paddleocr
+paddlepaddle
+pdf2image
+opencv-python
+pandas
+numpy
+fastapi
+uvicorn
+scikit-learn
+transformers
+torch

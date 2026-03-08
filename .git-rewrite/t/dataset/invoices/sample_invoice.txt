@@ -1,0 +1,9 @@
+Amazon Invoice
+
+Invoice Number: INV-10025
+Date: 02/10/2025
+
+USB Cable $10.00
+Keyboard $50.00
+
+Total: $60.00

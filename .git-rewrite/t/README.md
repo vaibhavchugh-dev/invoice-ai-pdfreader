@@ -1,0 +1,12 @@
+# Invoice AI System
+
+Simple production-style starter project for extracting data from invoices.
+
+Pipeline:
+PDF/Image → OCR (PaddleOCR) → Field Extraction → JSON API
+
+Run parser:
+    python run_parser.py
+
+Run API:
+    uvicorn api.invoice_api:app --reload

@@ -36,31 +36,77 @@ def parse_invoice(file):
 
     text = extract_text(file)
 
+    print(f"DEBUG: Extracted text length: {len(text)}")
+    print(f"DEBUG: Text preview: {text[:200]}...")
+
     vendor = detect_vendor(text)
 
     data = {
         "vendor": vendor,
         "invoice_number": "",
         "invoice_date": "",
-        "total_amount": ""
+        "total_amount": "",
+        "raw_text": text[:500]  # Debug: include raw text
     }
 
-    tokens = text.split()
+    # Improved invoice number extraction
+    # Look for patterns like "Invoice No:", "Invoice #", "Inv No:", etc.
+    # Prioritize more specific patterns first
+    invoice_patterns = [
+        r"Invoice\s*Number:([A-Z0-9\-]+)",  # "Invoice Number:9245710797" (no space after colon)
+        r"Invoice\s*No[:.]?\s*([A-Z0-9\-]+(?:\s*[A-Z0-9\-]+)*)(?:\s|$)",  # Must end with space or end of string
+        r"Invoice\s*#[:.]?\s*([A-Z0-9\-]+(?:\s*[A-Z0-9\-]+)*)(?:\s|$)",
+        r"Inv\s*No[:.]?\s*([A-Z0-9\-]+(?:\s*[A-Z0-9\-]+)*)(?:\s|$)",
+        r"Invoice\s*Number[:.]?\s*([A-Z0-9\-]+(?:\s*[A-Z0-9\-]+)*)(?:\s|$)",
+        r"(\b\d{10,}\b)",  # Very long numeric sequences (10+ digits) - likely invoice numbers
+        r"(\b\d{7,9}\b)",  # Medium-length numeric sequences (7-9 digits) - could be invoice numbers
+    ]
 
-    for i, token in enumerate(tokens):
+    for pattern in invoice_patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            data["invoice_number"] = match.group(1).strip()
+            print(f"DEBUG: Invoice number matched pattern: {pattern}")
+            print(f"DEBUG: Full match: '{match.group(0)}'")
+            print(f"DEBUG: Captured: '{match.group(1)}'")
+            break
 
-        if token.lower() == "invoice" and i + 1 < len(tokens):
-            data["invoice_number"] = tokens[i + 1]
+    # Improved date extraction - look for various date formats
+    date_patterns = [
+        r"Invoice\s*Date[:.]?\s*(\d{1,2}[-/]\w{3}[-/]\d{4})",  # 08-Mar-2025
+        r"Invoice\s*Date[:.]?\s*(\d{1,2}/\d{1,2}/\d{4})",      # 08/03/2025
+        r"Date[:.]?\s*(\d{1,2}[-/]\w{3}[-/]\d{4})",            # Date: 08-Mar-2025
+        r"(\d{1,2}/\d{1,2}/\d{4})",                            # 02/09/2026 anywhere
+        r"(\d{1,2}[-/]\w{3}[-/]\d{4})",                        # 08-Mar-2025 anywhere
+    ]
 
-    date_match = re.search(r"\d{2}/\d{2}/\d{4}", text)
+    for pattern in date_patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            data["invoice_date"] = match.group(1).strip()
+            break
 
-    if date_match:
-        data["invoice_date"] = date_match.group()
+    # Improved amount extraction - look for total amounts
+    amount_patterns = [
+        r"Total\s*Amount[:.]?\s*[\$₹]?\s*([\d,]+\.?\d{0,2})",
+        r"Grand\s*Total[:.]?\s*[\$₹]?\s*([\d,]+\.?\d{0,2})",
+        r"Amount\s*Due[:.]?\s*[\$₹]?\s*([\d,]+\.?\d{0,2})",
+        r"[\$₹]\s*([\d,]+\.?\d{0,2})",  # Just look for currency symbols with amounts
+        r"(\d{1,3}(?:,\d{3})*\.\d{2})",  # Look for amounts with commas and decimals
+    ]
 
-    amount_match = re.search(r"\$[0-9]+\.[0-9]{2}", text)
-
-    if amount_match:
-        data["total_amount"] = amount_match.group().replace("$", "")
+    for pattern in amount_patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            amount = match.group(1).strip()
+            # Remove commas and ensure it's a valid number
+            amount = amount.replace(',', '')
+            try:
+                float(amount)  # Validate it's a number
+                data["total_amount"] = amount
+                break
+            except ValueError:
+                continue
 
     return normalize_labels(data)
 

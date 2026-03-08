@@ -29,15 +29,6 @@ async def extract_invoice(file: UploadFile):
     try:
         # Parse the invoice
         result = parse_invoice(temp_file_path)
-
-        # Debug: return raw text too
-        from ai_service.extract_invoice import extract_text
-        raw_text = extract_text(temp_file_path)
-        result['raw_text'] = raw_text[:500]  # First 500 chars
-
-        # Debug: log the result
-        print(f"DEBUG: Parsed result: {result}")
-
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing invoice: {str(e)}")

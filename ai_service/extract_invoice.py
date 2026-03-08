@@ -36,17 +36,13 @@ def parse_invoice(file):
 
     text = extract_text(file)
 
-    print(f"DEBUG: Extracted text length: {len(text)}")
-    print(f"DEBUG: Text preview: {text[:200]}...")
-
     vendor = detect_vendor(text)
 
     data = {
         "vendor": vendor,
         "invoice_number": "",
         "invoice_date": "",
-        "total_amount": "",
-        "raw_text": text[:500]  # Debug: include raw text
+        "total_amount": ""
     }
 
     # Improved invoice number extraction
@@ -66,9 +62,6 @@ def parse_invoice(file):
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             data["invoice_number"] = match.group(1).strip()
-            print(f"DEBUG: Invoice number matched pattern: {pattern}")
-            print(f"DEBUG: Full match: '{match.group(0)}'")
-            print(f"DEBUG: Captured: '{match.group(1)}'")
             break
 
     # Improved date extraction - look for various date formats

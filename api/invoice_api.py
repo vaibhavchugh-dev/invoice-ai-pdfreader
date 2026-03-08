@@ -4,13 +4,13 @@ from ai_service.invoice_parser import parse_invoice
 app = FastAPI()
 
 @app.post("/invoice/extract")
+async def extract(file: UploadFile):
 
-async def extract_invoice(file: UploadFile):
-
-    path = f"temp/{file.filename}"
+    content = await file.read()
+    path = "temp_invoice.txt"
 
     with open(path, "wb") as f:
-        f.write(await file.read())
+        f.write(content)
 
     result = parse_invoice(path)
 

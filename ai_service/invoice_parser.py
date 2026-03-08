@@ -1,24 +1,8 @@
-from pdf_converter import pdf_to_images
-from ocr_engine import run_ocr
-from field_extractor import extract_fields
-from table_extractor import extract_line_items
+from .field_extractor import extract_fields
 
 def parse_invoice(file):
+    with open(file, "r") as f:
+        text = f.read()
 
-    images = pdf_to_images(file)
-
-    full_text = ""
-
-    for img in images:
-
-        text = run_ocr(img)
-
-        full_text += text
-
-    fields = extract_fields(full_text)
-
-    items = extract_line_items(full_text)
-
-    fields["line_items"] = items
-
+    fields = extract_fields(text)
     return fields
